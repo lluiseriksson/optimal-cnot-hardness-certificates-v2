@@ -3,7 +3,7 @@
   "version": "v2",
   "ast_audit": {
     "file": "verify_cnot_v2.py",
-    "sha256": "a8ec44ec33c17f551aac66d4709067aa36ef78590fd87e88da066fecab896c1e",
+    "sha256": "dee45fcfe7922bb2e0b3553347f011cdd94615c11eb3b98c34b573e1d4e2695f",
     "ast_nodes": 6460,
     "violations": [],
     "passed": true

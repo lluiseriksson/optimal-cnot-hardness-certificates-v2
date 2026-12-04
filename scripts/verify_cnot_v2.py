@@ -4,7 +4,7 @@
 Independently verifies all four pillars of our Lean 4.36.0 mechanization:
   1. Lemma 2 graph reduction H -> G(H) = H_1 U H_2 U K_{2n}, exact branch-and-bound
      tau(H) and tau(G(H)) = 2*tau(H) + 2n, and alternating Hamiltonian path (t = 2*tau(H)).
-  2. Full GL(d, 2) bitmask simulation (up to GL(121, 2) for G(K_4)), universal B_G^2 = I,
+  2. Full GL(d, 2) bitmask simulation (up to GL(176, 2) for G(C_5)), universal B_G^2 = I,
      zero-cost free-SWAP elimination via wire permutation, and free-SWAP + clean-ancilla
      to XOR-circuit translation with #XOR <= #CNOT.
   3. Lemma 3 Boyar-Matthews-Peralta constructive upper bound (m + tau(G) XOR gates) and

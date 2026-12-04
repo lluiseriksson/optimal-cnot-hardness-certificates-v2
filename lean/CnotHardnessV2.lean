@@ -5004,8 +5004,8 @@ theorem lemma4_free_swap_ancilla_lower_bound {n : Nat} (G : SimpleGraph n)
        `τ(G) ≤ K ↔ ∃ C : List (CNOTGate (4*n + 1 + m)), (∀ s, evalCNOTCircuit C s = evalBG (4*n) (graphEdgeList G) s) ∧ C.length ≤ 2 * m + K' + 1`.
     3. Exact decision equivalence (free SWAPs + arbitrary `a` clean ancillas):
        `τ(G) ≤ K ↔ ∃ (a : Nat) (C : List (ExtGate (4*n + 1 + m + a))), (∀ s e, evalExtCircuit C (padZero _ a s) ⟨4*n+1+e.val, _⟩ = evalBG (4*n) (graphEdgeList G) s ⟨4*n+1+e.val, _⟩) ∧ countCNOTs C ≤ 2 * m + K' + 1`.
-    4. Direct Vertex Cover reduction for `H` (`k : Nat`):
-       `τH ≤ k ↔ ∃ C : List (CNOTGate (4*n + 1 + m)), (∀ s, evalCNOTCircuit C s = evalBG (4*n) (graphEdgeList G) s) ∧ C.length ≤ 2 * m + (2 * k + 2 * n) + 1`. -/
+    Note: `K' := 2 * (K / 2)` is the even parity-rounded budget; since `τ(G) = 2 * τH + 2 * n`
+    is even, `τ(G) ≤ K ↔ τ(G) ≤ K'`, bridging the 1-gate gap `[2m + τ(G), 2m + τ(G) + 1]`. -/
 theorem theorem5_end_to_end_cnot_hardness {n : Nat} (H : SimpleGraph n) (hn : 1 ≤ n)
     (CH : Fin n → Bool) (τH : Nat) (hminH : IsMinVertexCover H CH τH) (K : Nat) :
     let G := lemma2Graph H

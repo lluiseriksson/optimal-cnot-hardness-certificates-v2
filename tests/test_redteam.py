@@ -105,18 +105,33 @@ def test_5_lemma3_gate_elimination_and_incomplete_rejection() -> None:
     opt = v2.build_fg_upper_xor(4, edges, [0, 1, 2])
     assert len(opt) == 6 + 3
     res = v2.run_lemma3_gate_elimination(4, edges, opt)
-    assert res["extracted_cover_size"] == 3 and res["bound_verified"]
-    # Forgery: drop last gate so one edge form is missing -> must raise AssertionError
-    rejected = False
+    assert res["extracted_cover_size"] == 3 and res["case_a_steps"] == 3 and res["bound_verified"]
+    # Real Case-(b) circuit starting with x_0 ^ x_1 = (1, 2) on K4
+    d_in = 5  # z, x_0, x_1, x_2, x_3
+    case_b = [(1, 2)] + [
+        (a + 1 if a >= d_in else a, b + 1 if b >= d_in else b) for a, b in opt
+    ]
+    res_b = v2.run_lemma3_gate_elimination(4, edges, case_b)
+    assert res_b["case_b_steps"] >= 1 and res_b["bound_verified"]
+    # Forgery 1: incomplete Case-(a) circuit -> must raise AssertionError
+    rejected_a = False
     try:
         v2.run_lemma3_gate_elimination(4, edges, opt[:-1])
     except AssertionError:
-        rejected = True
-    assert rejected, "Incomplete XOR circuit was not rejected"
+        rejected_a = True
+    assert rejected_a, "Incomplete Case-(a) XOR circuit was not rejected"
+    # Forgery 2: incomplete Case-(b) circuit -> must raise AssertionError
+    rejected_b = False
+    try:
+        v2.run_lemma3_gate_elimination(4, edges, case_b[:-1])
+    except AssertionError:
+        rejected_b = True
+    assert rejected_b, "Incomplete Case-(b) XOR circuit was not rejected"
 
 
 def test_6_lean4_compile_and_axiom_audit() -> None:
     import os
+    import re
     lean_bin = shutil.which("lean")
     if lean_bin is None:
         win_elan = Path.home() / ".elan" / "bin" / "lean.exe"
@@ -138,7 +153,22 @@ def test_6_lean4_compile_and_axiom_audit() -> None:
     assert "sorryAx" not in out, f"Found sorryAx in axiom audit:\n{out}"
     assert "ofReduceBool" not in out, f"Found native_decide in axiom audit:\n{out}"
     assert "trustCompiler" not in out, f"Found trustCompiler in axiom audit:\n{out}"
-    assert out.count("depends on axioms:") == 20, f"Expected 20 audited theorems:\n{out}"
+    allowed = {"propext", "Classical.choice", "Quot.sound"}
+    constructive = {"propext", "Quot.sound"}
+    parsed = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", out)
+    assert len(parsed) == 20, f"Expected 20 parsed axiom lines, got {len(parsed)}:\n{out}"
+    n_constructive = 0
+    n_classical = 0
+    for thm, ax_str in parsed:
+        ax_set = {a.strip() for a in ax_str.split(",") if a.strip()}
+        assert ax_set.issubset(allowed), f"Custom/disallowed axiom on {thm}: {ax_set}"
+        if ax_set.issubset(constructive):
+            n_constructive += 1
+        else:
+            n_classical += 1
+    assert n_constructive == 6 and n_classical == 14, (
+        f"Expected 6 constructive + 14 classical theorems, got {n_constructive} / {n_classical}"
+    )
 
 
 def main() -> int:
