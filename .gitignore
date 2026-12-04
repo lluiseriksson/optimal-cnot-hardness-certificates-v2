@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.olean
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/cnot_v2.pdf
+paper/figures/*.png

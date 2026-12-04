@@ -1,0 +1,29 @@
+name: Verify Lean 4 & Zero-Float Optimal CNOT Hardness Formalization
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Compile Lean 4.36.0 (-DwarningAsError=true) & Audit All 20 Primary Theorems
+        run: |
+          lean --version
+          lean -DwarningAsError=true -o lean/CnotHardnessV2.olean lean/CnotHardnessV2.lean
+          LEAN_PATH=lean lean lean/AuditAxioms.lean
+      - name: Run AST-Audited Zero-Float F2 Verifier & Red-Team Suite
+        run: |
+          python scripts/verify_cnot_v2.py
+          python tests/test_redteam.py
